@@ -40,12 +40,12 @@ export const shapes: { value: Shape; label: string }[] = [
 ];
 
 export const palettes = [
-  { name: "Etiqueta", bodyColor: "#1b2fa8", eyeColor: "#c8102e", backColor: "#ffd23f" },
+  { name: "Océano", bodyColor: "#0b4f6c", eyeColor: "#062c3d", backColor: "#bdeaf5" },
   { name: "Clásico", bodyColor: "#000000", eyeColor: "#000000", backColor: "#ffffff" },
   { name: "Bosque", bodyColor: "#0f5132", eyeColor: "#0a2e1d", backColor: "#cdeed6" },
   { name: "Ciruela", bodyColor: "#5b1a6b", eyeColor: "#b0124f", backColor: "#fbdcec" },
-  { name: "Océano", bodyColor: "#0b4f6c", eyeColor: "#062c3d", backColor: "#bdeaf5" },
   { name: "Teja", bodyColor: "#8a2c0d", eyeColor: "#3d1408", backColor: "#ffd9c2" },
+  { name: "Etiqueta", bodyColor: "#1f2933", eyeColor: "#b3122a", backColor: "#e4e7eb" },
 ];
 
 export const defaultOptions: QrOptions = {

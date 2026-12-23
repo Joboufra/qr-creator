@@ -1,148 +1,102 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap");
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
-* {
-  box-sizing: border-box;
+:focus-visible {
+  outline: 3px solid theme("colors.focus");
+  outline-offset: 2px;
 }
 
-::selection {
-  background: rgba(106, 141, 255, 0.4);
-  color: white;
+.stage :focus-visible {
+  outline-color: currentColor;
 }
 
-body {
-  background: radial-gradient(120% 80% at 10% 20%, rgba(77, 119, 255, 0.12), transparent 45%),
-    radial-gradient(100% 90% at 82% 12%, rgba(255, 114, 182, 0.14), transparent 42%),
-    linear-gradient(135deg, #0b0f1c 0%, #0a0c18 45%, #0c1629 100%);
-  background-size: 180% 180%;
-  animation: aurora-pan 20s ease-in-out infinite alternate;
-  overflow-y: auto;
-  position: relative;
-}
-
-/* Forzar estilos oscuros en selects y opciones (Windows/Chrome ignora parte de Tailwind) */
-select {
-  background-color: rgba(255, 255, 255, 0.08);
-  color: #f7f2f3;
-  border-color: rgba(255, 255, 255, 0.16);
-}
-
-select:focus {
-  outline: none;
-  border-color: #ef4444;
-  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.35);
-}
-
-option {
-  background-color: #1c0d12;
-  color: #f7f2f3;
-}
-
-/* Color inputs */
-input[type="color"] {
-  -webkit-appearance: none;
-  appearance: none;
-  padding: 0;
-  border: 2px solid rgba(255, 255, 255, 0.18);
-  border-radius: 10px;
-  background: transparent;
-  cursor: pointer;
-}
-input[type="color"]:focus {
-  outline: 2px solid rgba(56, 189, 248, 0.75); /* sky-400 */
-  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.25);
-  border-color: rgba(56, 189, 248, 0.65);
-}
-input[type="color"]::-webkit-color-swatch {
-  border: none;
-  border-radius: 8px;
-}
-input[type="color"]::-moz-color-swatch {
-  border: none;
-  border-radius: 8px;
-}
-
-/* Pseudo-layer suave para darle profundidad al fondo */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(40% 30% at 30% 40%, rgba(0, 219, 222, 0.18), transparent 60%),
-    radial-gradient(45% 35% at 70% 55%, rgba(255, 130, 92, 0.16), transparent 60%),
-    radial-gradient(35% 25% at 20% 75%, rgba(124, 92, 255, 0.12), transparent 65%);
-  filter: blur(48px);
-  animation: glow-drift 22s ease-in-out infinite alternate;
-  z-index: -1;
-}
-
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  background: repeating-linear-gradient(120deg, rgba(255, 255, 255, 0.04) 0 1px, transparent 1px 14px),
-    radial-gradient(70% 70% at 80% 10%, rgba(255, 255, 255, 0.08), transparent 50%);
-  mix-blend-mode: screen;
-  opacity: 0.35;
-  animation: noise-pan 14s linear infinite;
-  z-index: -2;
-}
-
-@keyframes fade-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
+@layer components {
+  .section-title {
+    @apply text-xl font-bold tracking-tight;
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+
+  .field-label {
+    @apply font-medium;
+  }
+
+  .choice {
+    @apply grid cursor-pointer place-items-center rounded-md border border-control text-center text-ink hover:bg-soft;
+  }
+
+  .choice:has(:checked) {
+    @apply border-ink bg-ink text-white;
+  }
+
+  .choice:has(:focus-visible) {
+    outline: 3px solid theme("colors.focus");
+    outline-offset: 2px;
+  }
+
+  .palette {
+    @apply flex h-14 w-full items-center justify-center rounded-md border border-line;
+  }
+
+  button:hover > .palette {
+    @apply border-control;
+  }
+
+  button[aria-pressed="true"] > .palette {
+    @apply border-ink;
+    box-shadow: 0 0 0 2px white, 0 0 0 4px theme("colors.ink");
+  }
+
+  .color-well {
+    @apply h-11 w-14 shrink-0 cursor-pointer appearance-none rounded-l-md border border-control bg-white p-0;
+  }
+
+  .color-well::-webkit-color-swatch-wrapper {
+    padding: 0;
+  }
+
+  .color-well::-webkit-color-swatch,
+  .color-well::-moz-color-swatch {
+    border: 0;
+    border-radius: 5px 0 0 5px;
+  }
+
+  /* En móvil queda fijo arriba para ver cada cambio mientras se edita. */
+  .stage {
+    @apply sticky top-0 z-10 flex h-[44svh] flex-col gap-3 border-b border-black/15 px-5 py-4;
+  }
+
+  /* Las marcas de corte señalan los bordes de la imagen, margen incluido. */
+  .qr-frame {
+    --mark: linear-gradient(currentColor, currentColor);
+    width: min(100cqw, 100cqh);
+    aspect-ratio: 1;
+    padding: 6px;
+    background: var(--mark) 0 0 / 18px 2px, var(--mark) 0 0 / 2px 18px, var(--mark) 100% 0 / 18px 2px,
+      var(--mark) 100% 0 / 2px 18px, var(--mark) 0 100% / 18px 2px, var(--mark) 0 100% / 2px 18px,
+      var(--mark) 100% 100% / 18px 2px, var(--mark) 100% 100% / 2px 18px;
+    background-repeat: no-repeat;
+  }
+
+  @screen lg {
+    .stage {
+      @apply h-svh gap-8 border-b-0 border-r p-10;
+    }
+  }
+
+  /* Pantallas bajas (móvil en horizontal): fijo taparía los controles. */
+  @media (max-height: 480px) and (max-width: 1023px) {
+    .stage {
+      @apply static h-[90svh];
+    }
   }
 }
 
-.animate-fade-in {
-  animation: fade-in 200ms ease-out;
-}
-
-@keyframes aurora-pan {
-  0% {
-    background-position: 0% 30%;
-  }
-  50% {
-    background-position: 55% 55%;
-  }
-  100% {
-    background-position: 100% 20%;
-  }
-}
-
-@keyframes glow-drift {
-  0% {
-    transform: translate3d(0, 0, 0) scale(1);
-    opacity: 0.8;
-  }
-  50% {
-    transform: translate3d(-4vmax, 2vmax, 0) scale(1.05);
-    opacity: 1;
-  }
-  100% {
-    transform: translate3d(-6vmax, -3vmax, 0) scale(0.98);
-    opacity: 0.75;
-  }
-}
-
-@keyframes noise-pan {
-  0% {
-    background-position: 0 0, 0 0;
-  }
-  100% {
-    background-position: 200px 300px, 0 0;
+@media (prefers-reduced-motion: no-preference) {
+  .stage {
+    transition: background-color 250ms ease-out;
   }
 }

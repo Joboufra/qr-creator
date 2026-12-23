@@ -198,3 +198,25 @@ jobs:
           fi
           cd "$DEPLOY_DIR"
           PORT="$FRONTEND_PORT" pm2 startOrReload ecosystem.config.js --only "$FRONTEND_PM2_APP" --update-env
+
+      # PM2 no falla si no encuentra el proceso, así que se comprueba la web servida.
+      - name: Comprobar que la web carga con sus archivos
+        env:
+          FRONTEND_PORT: ${{ vars.FRONTEND_PORT || '4000' }}
+        run: |
+          base="http://127.0.0.1:${FRONTEND_PORT}"
+          for intento in $(seq 10); do
+            fallos=0
+            archivos=$(curl -fsS -m 5 "$base/" | grep -oE '/_next/static/[^"\\ ]+\.(js|css)' | sort -u || true)
+            for archivo in $archivos; do
+              curl -fsS -m 5 -o /dev/null "$base$archivo" || fallos=$((fallos + 1))
+            done
+            if [ -n "$archivos" ] && [ "$fallos" -eq 0 ]; then
+              echo "Web correcta: $(echo "$archivos" | wc -l) archivos comprobados"
+              exit 0
+            fi
+            echo "Intento $intento: la web aún no carga bien ($fallos archivos con error)"
+            sleep 3
+          done
+          echo "La web no carga correctamente tras el despliegue" >&2
+          exit 1

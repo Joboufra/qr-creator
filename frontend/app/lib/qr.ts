@@ -45,7 +45,7 @@ export const palettes = [
   { name: "Bosque", bodyColor: "#0f5132", eyeColor: "#0a2e1d", backColor: "#cdeed6" },
   { name: "Ciruela", bodyColor: "#5b1a6b", eyeColor: "#b0124f", backColor: "#fbdcec" },
   { name: "Teja", bodyColor: "#8a2c0d", eyeColor: "#3d1408", backColor: "#ffd9c2" },
-  { name: "Etiqueta", bodyColor: "#1b2fa8", eyeColor: "#c8102e", backColor: "#ffd23f" },
+  { name: "Etiqueta", bodyColor: "#1f2933", eyeColor: "#b3122a", backColor: "#e4e7eb" },
 ];
 
 export const defaultOptions: QrOptions = {

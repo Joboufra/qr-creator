@@ -87,7 +87,7 @@ export default function Page() {
       <main className="space-y-10 bg-white px-5 py-8 sm:px-10 lg:py-12">
         <div>
           <label htmlFor="data" className="block text-2xl font-bold tracking-tight sm:text-3xl">
-            ¿Adónde lleva tu QR?
+            ¿Qué texto quieres en tu QR?
           </label>
           <textarea
             id="data"

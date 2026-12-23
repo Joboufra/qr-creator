@@ -1,7 +1,7 @@
 module.exports = {
   apps: [
     {
-      name: "qr-front",
+      name: "qr-frontend",
       script: "./node_modules/next/dist/bin/next",
       args: "start",
       cwd: `${__dirname}/frontend`,

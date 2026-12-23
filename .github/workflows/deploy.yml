@@ -43,6 +43,21 @@ jobs:
           print("Loaded routes:", len(list(app.router.routes)))
           PY
 
+      # Se comprueba antes de tocar el despliegue y sin las variables del runner
+      # (LD_LIBRARY_PATH, etc.), porque el servicio arranca sin ellas.
+      - name: Elegir Python para el despliegue
+        run: |
+          for candidato in "$pythonLocation/bin/python3.11" /usr/bin/python3.11 /usr/bin/python3; do
+            if [ -x "$candidato" ] && env -i HOME="$HOME" PATH=/usr/bin:/bin "$candidato" -c 'import sys, ssl, venv, ensurepip; sys.exit(sys.version_info < (3, 10))'; then
+              echo "Python elegido: $candidato"
+              echo "DEPLOY_PYTHON=$candidato" >> "$GITHUB_ENV"
+              exit 0
+            fi
+            echo "Descartado: $candidato"
+          done
+          echo "No hay ningún Python válido para el despliegue" >&2
+          exit 1
+
       - name: Sincronizar workspace a deploy
         env:
           DEPLOY_DIR: ${{ secrets.DEPLOY_DIR }}
@@ -56,6 +71,8 @@ jobs:
             --exclude '.venv/' \
             --exclude '.env' \
             --exclude '.env.frontend' \
+            --exclude '/frontend/node_modules/' \
+            --exclude '/frontend/.next/' \
             "$GITHUB_WORKSPACE"/ "$DEPLOY_DIR"/
 
       - name: Escribir .env backend en deploy
@@ -80,24 +97,19 @@ jobs:
       - name: Instalar deps en deploy (backend)
         env:
           DEPLOY_DIR: ${{ secrets.DEPLOY_DIR }}
-          BACKEND_PYTHON: ${{ secrets.BACKEND_PYTHON || vars.BACKEND_PYTHON || '/usr/bin/python3.11' }}
         run: |
           if [ -z "$DEPLOY_DIR" ]; then
             echo "Falta definir secrets.DEPLOY_DIR" >&2
             exit 1
           fi
           cd "$DEPLOY_DIR"
-          PY_BIN="$BACKEND_PYTHON"
-          if [ ! -x "$PY_BIN" ]; then
-            echo "Python definido no existe: $PY_BIN" >&2
-            exit 1
-          fi
           rm -rf .venv
-          "$PY_BIN" -m venv .venv
+          "$DEPLOY_PYTHON" -m venv .venv
           source .venv/bin/activate
           pip install --upgrade pip
           pip install -r requirements.txt
-          .venv/bin/uvicorn --version
+          env -i HOME="$HOME" PATH=/usr/bin:/bin .venv/bin/python -c 'import app.main'
+          env -i HOME="$HOME" PATH=/usr/bin:/bin .venv/bin/uvicorn --version
 
       - name: Disparar deploy backend (uvicorn/service)
         env:
